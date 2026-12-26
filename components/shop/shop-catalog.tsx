@@ -15,7 +15,7 @@ import {
   List,
   X,
 } from "lucide-react";
-import type { Product } from "@/lib/data/products";
+import { getProductsByIds, type Product } from "@/lib/data/products";
 import {
   SHOP_ACCESSORIES,
   SHOP_COLLECTIONS,
@@ -30,6 +30,7 @@ import {
 import { ProductCard } from "@/components/product/product-card";
 import { Price } from "@/components/ui/price";
 import { CURRENCIES, useCurrencyStore } from "@/store/currency-store";
+import { MAX_COMPARE, useCompareStore } from "@/store/compare-store";
 import { HoverFillLayer, useHoverFill } from "@/components/ui/hover-fill";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +48,6 @@ export type ShopSortOption =
   | "newest";
 
 export type ShopViewMode = "grid" | "list";
-
-const MAX_COMPARE = 5;
 
 const SORT_OPTIONS: { id: ShopSortOption; label: string }[] = [
   { id: "best-selling", label: "Best selling" },
@@ -91,7 +90,10 @@ export function ShopCatalog({
   const [mounted, setMounted] = React.useState(false);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [compareOn, setCompareOn] = React.useState(false);
-  const [compareIds, setCompareIds] = React.useState<string[]>([]);
+  const [compareDismissed, setCompareDismissed] = React.useState(false);
+  const compareIds = useCompareStore((s) => s.productIds);
+  const toggleCompare = useCompareStore((s) => s.toggle);
+  const clearCompare = useCompareStore((s) => s.clear);
   const [sortBy, setSortBy] = React.useState<ShopSortOption>(initialSort);
   const [viewMode, setViewMode] = React.useState<ShopViewMode>("grid");
 
@@ -193,12 +195,10 @@ export function ShopCatalog({
   }, [drawerOpen]);
 
   const toggleCompareProduct = (id: string) => {
-    setCompareIds((prev) => {
-      if (prev.includes(id)) return prev.filter((item) => item !== id);
-      if (prev.length >= MAX_COMPARE) return prev;
-      return [...prev, id];
-    });
+    toggleCompare(id);
   };
+
+  const compareVisible = compareOn || (!compareDismissed && mounted && compareIds.length > 0);
 
   const resetFilters = () => {
     setInStockOnly(false);
@@ -313,11 +313,8 @@ export function ShopCatalog({
   ];
 
   const comparedProducts = React.useMemo(
-    () =>
-      compareIds
-        .map((id) => products.find((p) => p.id === id))
-        .filter((p): p is Product => Boolean(p)),
-    [compareIds, products]
+    () => getProductsByIds(compareIds),
+    [compareIds]
   );
 
   const minPercent = (minPrice / maxLimit) * 100;
@@ -380,18 +377,26 @@ export function ShopCatalog({
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={compareOn}
+                  aria-checked={compareVisible}
                   aria-label="Compare products"
-                  onClick={() => setCompareOn((prev) => !prev)}
+                  onClick={() => {
+                    if (compareVisible) {
+                      setCompareOn(false);
+                      setCompareDismissed(true);
+                    } else {
+                      setCompareOn(true);
+                      setCompareDismissed(false);
+                    }
+                  }}
                   className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors duration-200 cursor-pointer ${
-                    compareOn
+                    compareVisible
                       ? "bg-primary dark:bg-secondary"
                       : "bg-muted-foreground/30"
                   }`}
                 >
                   <span
                     className={`inline-block size-5 rounded-full bg-background shadow-sm transition-transform duration-200 ${
-                      compareOn ? "translate-x-6" : "translate-x-1"
+                      compareVisible ? "translate-x-6" : "translate-x-1"
                     }`}
                   />
                 </button>
@@ -526,7 +531,7 @@ export function ShopCatalog({
       <section
         aria-label="Products"
         className={`mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 ${
-          compareOn ? "pb-32" : "pb-16 lg:pb-24"
+          compareVisible ? "pb-32" : "pb-16 lg:pb-24"
         }`}
       >
         {filteredProducts.length === 0 ? (
@@ -556,7 +561,7 @@ export function ShopCatalog({
 
                   {/* Compare Checkbox Overlay */}
                   <AnimatePresence>
-                    {compareOn && (
+                    {compareVisible && (
                       <motion.button
                         type="button"
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -640,7 +645,7 @@ export function ShopCatalog({
                   </div>
 
                   <AnimatePresence>
-                    {compareOn && (
+                    {compareVisible && (
                       <motion.button
                         type="button"
                         initial={{ opacity: 0, scale: 0.8 }}
@@ -970,7 +975,7 @@ export function ShopCatalog({
         createPortal(
           <MotionConfig reducedMotion="user">
             <AnimatePresence>
-              {compareOn && (
+              {compareVisible && (
                 <motion.div
                   key="shop-compare-bar"
                   role="region"
@@ -1026,20 +1031,25 @@ export function ShopCatalog({
 
                     {/* Right: Compare CTA + Clear All */}
                     <div className="flex items-center gap-4">
+                      {comparedProducts.length >= 2 ? (
+                        <Link
+                          href="/compare"
+                          className="rounded-full bg-primary px-7 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:opacity-90 dark:bg-secondary dark:text-secondary-foreground"
+                        >
+                          Compare
+                        </Link>
+                      ) : (
+                        <button
+                          type="button"
+                          disabled
+                          className="rounded-full bg-muted-foreground/45 px-7 py-2.5 text-sm font-semibold text-background cursor-not-allowed"
+                        >
+                          Compare
+                        </button>
+                      )}
                       <button
                         type="button"
-                        disabled={comparedProducts.length < 2}
-                        className={`rounded-full px-7 py-2.5 text-sm font-semibold transition-colors ${
-                          comparedProducts.length >= 2
-                            ? "bg-primary text-primary-foreground hover:opacity-90 cursor-pointer dark:bg-secondary dark:text-secondary-foreground"
-                            : "bg-muted-foreground/45 text-background cursor-not-allowed"
-                        }`}
-                      >
-                        Compare
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setCompareIds([])}
+                        onClick={clearCompare}
                         className="text-sm font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-secondary cursor-pointer"
                       >
                         Clear All

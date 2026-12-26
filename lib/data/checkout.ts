@@ -46,9 +46,9 @@ export const PROMO_CODES: Record<string, { label: string; percent: number }> = {
   WELCOME10: { label: "10% off", percent: 10 },
 };
 
-const LAGOS_SHIPPING = fromNaira(3500);
-const NIGERIA_SHIPPING = fromNaira(5500);
-const INTERNATIONAL_SHIPPING = fromNaira(28000);
+export const LAGOS_SHIPPING = fromNaira(3500);
+export const NIGERIA_SHIPPING = fromNaira(5500);
+export const INTERNATIONAL_SHIPPING = fromNaira(28000);
 const ZERO: Price = { NGN: 0, USD: 0, GBP: 0, EUR: 0, CAD: 0 };
 
 export function mapPrice(price: Price, fn: (amount: number, code: CurrencyCode) => number): Price {

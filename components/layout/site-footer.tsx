@@ -10,7 +10,6 @@ import {
   type CurrencyCode,
   useCurrencyStore,
 } from "@/store/currency-store";
-import { HoverFillPill } from "@/components/ui/hover-fill";
 
 const FOOTER_COLUMNS = [
   {
@@ -20,7 +19,6 @@ const FOOTER_COLUMNS = [
       { label: "Contact", href: "/contact" },
       { label: "FAQs", href: "/faqs" },
       { label: "Blog", href: "/blog" },
-      { label: "Find a Store", href: "/stores" },
     ],
   },
   {
@@ -158,22 +156,6 @@ export function SiteFooter() {
                 className="h-auto w-full object-contain"
               />
             </Link>
-
-            <div className="space-y-4">
-              <p className="font-heading text-xl leading-snug text-foreground sm:text-2xl">
-                Find one of our
-                <br />
-                stores nearest you.
-              </p>
-              <Link href="/stores" className="inline-block">
-                <HoverFillPill
-                  className="bg-primary px-7 py-3 text-sm text-primary-foreground"
-                  fillClassName="bg-secondary"
-                >
-                  Find A Store
-                </HoverFillPill>
-              </Link>
-            </div>
           </div>
 
           {/* Right: 3 Navigation Columns */}

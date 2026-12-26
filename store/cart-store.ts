@@ -11,6 +11,7 @@ export interface CartItem {
   category: string;
   image: string;
   size: string | null;
+  color: string | null;
   price: Price;
   compareAtPrice?: Price;
   maxQuantity: number;
@@ -40,10 +41,22 @@ interface CartState {
   dismissNotice: () => void;
 }
 
-export const cartItemKey = (productId: string, size: string | null) =>
-  `${productId}:${size ?? "one-size"}`;
+export const cartItemKey = (
+  productId: string,
+  size: string | null,
+  color: string | null = null
+) => `${productId}:${size ?? "one-size"}:${color ?? "default"}`;
 
-export function toCartItemInput(product: Product, size: string | null): CartItemInput {
+export function cartVariantLabel(item: Pick<CartItem, "size" | "color">) {
+  const size = item.size ? `Size ${item.size}` : "One size";
+  return item.color ? `${item.color} · ${size}` : size;
+}
+
+export function toCartItemInput(
+  product: Product,
+  size: string | null,
+  color: string | null = null
+): CartItemInput {
   return {
     productId: product.id,
     slug: product.slug,
@@ -51,6 +64,7 @@ export function toCartItemInput(product: Product, size: string | null): CartItem
     category: product.category,
     image: product.image,
     size,
+    color,
     price: product.price,
     compareAtPrice: product.compareAtPrice,
     maxQuantity: Math.max(1, Math.min(product.stock, MAX_PER_LINE)),
@@ -69,6 +83,26 @@ export function cartSubtotal(items: CartItem[]): Price {
   );
 }
 
+function normalizeCartItem(item: Partial<CartItem>): CartItem {
+  const size = item.size ?? null;
+  const color = item.color ?? null;
+  const productId = item.productId ?? "";
+  return {
+    category: "",
+    maxQuantity: MAX_PER_LINE,
+    quantity: 1,
+    slug: "",
+    name: "",
+    image: "",
+    price: { NGN: 0, USD: 0, GBP: 0, EUR: 0, CAD: 0 },
+    ...item,
+    productId,
+    size,
+    color,
+    key: cartItemKey(productId, size, color),
+  };
+}
+
 export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
@@ -78,7 +112,7 @@ export const useCartStore = create<CartState>()(
       notice: null,
 
       addItem: (input, quantity) => {
-        const key = cartItemKey(input.productId, input.size);
+        const key = cartItemKey(input.productId, input.size, input.color);
         const existing = get().items.find((item) => item.key === key);
         const current = existing?.quantity ?? 0;
         const requested = Math.max(1, quantity);
@@ -138,16 +172,17 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: "origins-by-r-cart",
-      version: 1,
+      version: 2,
       partialize: (state) => ({ items: state.items }),
       migrate: (persisted) => {
         const legacy = (persisted as { items?: Partial<CartItem>[] } | undefined)?.items ?? [];
+        return { items: legacy.map(normalizeCartItem) };
+      },
+      merge: (persisted, current) => {
+        const stored = persisted as { items?: Partial<CartItem>[] } | undefined;
         return {
-          items: legacy.map((item) => ({
-            category: "",
-            maxQuantity: MAX_PER_LINE,
-            ...item,
-          })) as CartItem[],
+          ...current,
+          items: (stored?.items ?? current.items).map(normalizeCartItem),
         };
       },
     }

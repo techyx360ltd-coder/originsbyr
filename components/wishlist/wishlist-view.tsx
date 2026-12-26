@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
-import { getProductImages, getProductsByIds, type Product } from "@/lib/data/products";
+import { getProductImages, getProductsByIds, productNeedsVariantChoice, type Product } from "@/lib/data/products";
 import { ProductImageHover } from "@/components/product/product-image-hover";
 import { Price } from "@/components/ui/price";
 import { toCartItemInput, useCartStore } from "@/store/cart-store";
@@ -15,14 +15,14 @@ function WishlistCard({ product }: { product: Product }) {
   const addItem = useCartStore((s) => s.addItem);
   const openCart = useCartStore((s) => s.openCart);
   const openQuickView = useQuickViewStore((s) => s.open);
-  const needsSize = Boolean(product.sizes?.length);
+  const needsChoice = productNeedsVariantChoice(product);
 
   const handleAddToCart = () => {
-    if (needsSize) {
+    if (needsChoice) {
       openQuickView(product);
       return;
     }
-    addItem(toCartItemInput(product, null), 1);
+    addItem(toCartItemInput(product, null, product.colors?.[0]?.name ?? null), 1);
     openCart();
   };
 
@@ -69,7 +69,7 @@ function WishlistCard({ product }: { product: Product }) {
             className="inline-flex h-10 min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-primary px-3 text-xs font-bold text-primary-foreground transition-colors hover:bg-secondary hover:text-secondary-foreground cursor-pointer sm:gap-2 sm:px-4 sm:text-sm"
           >
             <ShoppingBag className="size-4" />
-            {needsSize ? "Choose size" : "Add to cart"}
+            {needsChoice ? "Choose options" : "Add to cart"}
           </button>
           <button
             type="button"

@@ -79,7 +79,7 @@ function CartLine({
         <Link
           href={`/product/${item.slug}`}
           onClick={onNavigate}
-          className="relative h-28 w-22 shrink-0 overflow-hidden rounded-lg bg-muted"
+          className="relative size-22 shrink-0 overflow-hidden rounded-lg bg-muted"
         >
           <Image
             src={item.image}
@@ -104,9 +104,10 @@ function CartLine({
             >
               {item.name}
             </Link>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Size: {item.size ?? "One size"}
-            </p>
+            <div className="mt-1 space-y-0.5 text-xs text-muted-foreground">
+              {item.color ? <p>Colour: {item.color}</p> : null}
+              <p>Size: {item.size ?? "One size"}</p>
+            </div>
             <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-xs">
               <span className={onSale ? "font-semibold text-[#b4432a]" : "text-muted-foreground"}>
                 <Price prices={item.price} /> each
@@ -535,25 +536,35 @@ export function CartDrawer() {
                   Shipping, taxes and promo codes are calculated at checkout.
                 </p>
 
-                <Link
-                  ref={checkoutRef}
-                  href="/checkout"
-                  onClick={closeCart}
-                  onPointerEnter={onCheckoutEnter}
-                  onPointerLeave={onCheckoutLeave}
-                  className={cn(
-                    "relative isolate mt-4 flex h-12 items-center justify-center gap-2 overflow-hidden rounded-full bg-primary text-sm font-bold shadow-sm transition-colors duration-300",
-                    checkoutHovered ? "text-secondary-foreground" : "text-primary-foreground"
-                  )}
-                >
-                  <HoverFillLayer
-                    hovered={checkoutHovered}
-                    fill={checkoutFill}
-                    className="bg-secondary"
-                  />
-                  <Lock className="size-4" />
-                  Secure checkout
-                </Link>
+                <div className="mt-4 flex items-stretch gap-2">
+                  <Link
+                    ref={checkoutRef}
+                    href="/checkout"
+                    onClick={closeCart}
+                    onPointerEnter={onCheckoutEnter}
+                    onPointerLeave={onCheckoutLeave}
+                    className={cn(
+                      "relative isolate flex h-12 min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-4 text-sm font-bold shadow-sm transition-colors duration-300",
+                      checkoutHovered ? "text-secondary-foreground" : "text-primary-foreground"
+                    )}
+                  >
+                    <HoverFillLayer
+                      hovered={checkoutHovered}
+                      fill={checkoutFill}
+                      className="bg-secondary"
+                    />
+                    <Lock className="size-4" />
+                    Secure checkout
+                  </Link>
+
+                  <Link
+                    href="/cart"
+                    onClick={closeCart}
+                    className="inline-flex h-12 shrink-0 items-center justify-center rounded-full border border-primary px-5 text-sm font-bold text-foreground transition-colors hover:bg-primary hover:text-primary-foreground dark:border-secondary"
+                  >
+                    View cart
+                  </Link>
+                </div>
 
                 <button
                   type="button"

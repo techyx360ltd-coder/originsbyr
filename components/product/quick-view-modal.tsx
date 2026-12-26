@@ -10,6 +10,7 @@ import { getProductImages, multiplyPrice, type Product } from "@/lib/data/produc
 import { useQuickViewStore } from "@/store/quick-view-store";
 import { useProductPurchase } from "@/components/product/use-product-purchase";
 import { SizeSelector } from "@/components/product/size-selector";
+import { ColorSelector } from "@/components/product/color-selector";
 import { LowStockBar } from "@/components/product/low-stock-bar";
 import { ProductHelpShare } from "@/components/product/product-help-share";
 import { Price } from "@/components/ui/price";
@@ -113,20 +114,23 @@ function QuickViewGallery({ product }: { product: Product }) {
 function QuickViewPanel({ product, onClose }: { product: Product; onClose: () => void }) {
   const {
     size,
+    color,
     selectSize,
+    selectColor,
     sizeError,
+    colorError,
     quantity: effectiveQuantity,
     setQuantity,
     available,
     inCart,
     atLimit,
     addToCart,
-    openCart,
   } = useProductPurchase(product);
   const onSale = Boolean(product.compareAtPrice);
 
   const closeRef = React.useRef<HTMLButtonElement>(null);
   const sizeGroupRef = React.useRef<HTMLDivElement>(null);
+  const colorGroupRef = React.useRef<HTMLDivElement>(null);
 
   const {
     ref: ctaRef,
@@ -148,14 +152,11 @@ function QuickViewPanel({ product, onClose }: { product: Product; onClose: () =>
     closeRef.current?.focus();
   }, []);
 
-  const goToCart = () => {
-    onClose();
-    openCart();
-  };
-
   const handleAddToCart = () => {
     const outcome = addToCart();
-    if (outcome === "needs-size") {
+    if (outcome === "needs-color") {
+      colorGroupRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else if (outcome === "needs-size") {
       sizeGroupRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     } else if (outcome === "added") {
       onClose();
@@ -215,13 +216,24 @@ function QuickViewPanel({ product, onClose }: { product: Product; onClose: () =>
 
           <div className="my-6 h-px bg-border" />
 
-          <SizeSelector
-            ref={sizeGroupRef}
-            sizes={product.sizes}
-            value={size}
-            onChange={selectSize}
-            error={sizeError}
-          />
+          <div ref={colorGroupRef}>
+            <ColorSelector
+              colors={product.colors}
+              value={color}
+              onChange={selectColor}
+              error={colorError}
+            />
+          </div>
+
+          <div className="mt-6">
+            <SizeSelector
+              ref={sizeGroupRef}
+              sizes={product.sizes}
+              value={size}
+              onChange={selectSize}
+              error={sizeError}
+            />
+          </div>
 
           <LowStockBar stock={product.stock} className="mt-6" />
 
@@ -279,15 +291,16 @@ function QuickViewPanel({ product, onClose }: { product: Product; onClose: () =>
             <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
               <Check className="size-3.5 text-secondary" />
               You have {inCart}
-              {size ? ` in size ${size}` : ""} in your cart.
-              <button
-                type="button"
-                onClick={goToCart}
-                className="inline-flex items-center gap-1 font-bold text-foreground underline-offset-4 hover:text-secondary hover:underline cursor-pointer"
+              {color ? ` in ${color}` : ""}
+              {size ? ` · size ${size}` : ""} in your cart.
+              <Link
+                href="/cart"
+                onClick={onClose}
+                className="inline-flex items-center gap-1 font-bold text-foreground underline-offset-4 hover:text-secondary hover:underline"
               >
                 View cart
                 <ArrowRight className="size-3" />
-              </button>
+              </Link>
             </p>
           )}
 

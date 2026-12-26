@@ -8,6 +8,7 @@ import { Camera, Heart, ImagePlus, ScanFace, Upload } from "lucide-react";
 import { TRY_ON_COPY, TRY_ON_MAX_PHOTO_BYTES } from "@/lib/data/try-on";
 import type { Product } from "@/lib/data/products";
 import { SizeSelector } from "@/components/product/size-selector";
+import { ColorSelector } from "@/components/product/color-selector";
 import { SizeGuideDialog } from "@/components/product/detail/size-guide-dialog";
 import { useProductPurchase } from "@/components/product/use-product-purchase";
 import { Price } from "@/components/ui/price";
@@ -53,6 +54,15 @@ function TryOnProductPanel({ product }: { product: Product }) {
         <Price prices={product.price} />
       </p>
       <p className="mt-3 text-sm leading-relaxed text-foreground/80">{product.description}</p>
+
+      <div className="mt-6">
+        <ColorSelector
+          colors={product.colors}
+          value={purchase.color}
+          onChange={purchase.selectColor}
+          error={purchase.colorError}
+        />
+      </div>
 
       <div className="mt-6">
         <SizeSelector

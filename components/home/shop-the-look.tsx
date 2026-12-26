@@ -36,8 +36,15 @@ export function ShopTheLook() {
       const product = PRODUCTS.find((p) => p.slug === item.slug);
       if (!product) continue;
       const variant = selectedVariants[item.id] ?? "";
-      const size = product.sizes?.length ? (variant.split(" / ").pop() ?? null) : null;
-      if (addItem(toCartItemInput(product, size), 1).added > 0) addedAny = true;
+      const [colorPart, sizePart] = variant.includes(" / ")
+        ? variant.split(" / ")
+        : [product.colors?.[0]?.name ?? null, variant];
+      const color =
+        product.colors?.find((option) => option.name === colorPart)?.name ??
+        product.colors?.[0]?.name ??
+        null;
+      const size = product.sizes?.length ? (sizePart ?? null) : null;
+      if (addItem(toCartItemInput(product, size, color), 1).added > 0) addedAny = true;
     }
     if (addedAny) {
       setAdded(true);

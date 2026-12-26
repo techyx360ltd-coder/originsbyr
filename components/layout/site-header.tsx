@@ -189,6 +189,7 @@ export function SiteHeader() {
   const wishlistCount = useWishlistStore((s) => s.productIds.length);
   const openCart = useCartStore((s) => s.openCart);
   const openAccount = useAccountStore((s) => s.openAccount);
+  const accountUser = useAccountStore((s) => s.user);
   const [mounted, setMounted] = React.useState(false);
   const [currencyOpen, setCurrencyOpen] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
@@ -601,16 +602,26 @@ export function SiteHeader() {
                 </motion.span>
               </Link>
 
-              <button
-                type="button"
-                data-account-trigger=""
-                onClick={openAccount}
-                className="hidden sm:inline-flex items-center justify-center rounded-full p-2 text-primary-foreground/85 hover:text-secondary transition-colors cursor-pointer"
-                aria-label="Account"
-                aria-haspopup="dialog"
-              >
-                <User className="size-[18px]" />
-              </button>
+              {mounted && accountUser ? (
+                <Link
+                  href="/account"
+                  className="hidden sm:inline-flex items-center justify-center rounded-full p-2 text-primary-foreground/85 hover:text-secondary transition-colors"
+                  aria-label="Account"
+                >
+                  <User className="size-[18px]" />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  data-account-trigger=""
+                  onClick={openAccount}
+                  className="hidden sm:inline-flex items-center justify-center rounded-full p-2 text-primary-foreground/85 hover:text-secondary transition-colors cursor-pointer"
+                  aria-label="Account"
+                  aria-haspopup="dialog"
+                >
+                  <User className="size-[18px]" />
+                </button>
+              )}
 
               <button
                 type="button"
@@ -972,17 +983,28 @@ export function SiteHeader() {
                         className="mt-auto border-t border-secondary/15 px-5 py-5"
                       >
                         <div className="flex items-center gap-6 text-xs tracking-[0.14em] uppercase text-primary-foreground/80">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              closeMenu();
-                              openAccount();
-                            }}
-                            className="inline-flex items-center gap-2 hover:text-secondary transition-colors cursor-pointer"
-                          >
-                            <User className="size-4" />
-                            Account
-                          </button>
+                          {mounted && accountUser ? (
+                            <Link
+                              href="/account"
+                              onClick={closeMenu}
+                              className="inline-flex items-center gap-2 hover:text-secondary transition-colors"
+                            >
+                              <User className="size-4" />
+                              Account
+                            </Link>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                closeMenu();
+                                openAccount();
+                              }}
+                              className="inline-flex items-center gap-2 hover:text-secondary transition-colors cursor-pointer"
+                            >
+                              <User className="size-4" />
+                              Account
+                            </button>
+                          )}
                           <Link
                             href="/account/wishlist"
                             onClick={closeMenu}

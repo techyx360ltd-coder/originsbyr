@@ -20,6 +20,7 @@ import type { ProductContent, ReviewSummary } from "@/lib/data/product-content";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/data/commerce";
 import { useProductPurchase } from "@/components/product/use-product-purchase";
 import { SizeSelector } from "@/components/product/size-selector";
+import { ColorSelector } from "@/components/product/color-selector";
 import { LowStockBar } from "@/components/product/low-stock-bar";
 import { ProductHelpShare } from "@/components/product/product-help-share";
 import { ProductAccordion } from "@/components/product/detail/product-accordion";
@@ -49,6 +50,7 @@ export function ProductInfo({
   const [ctaOutOfView, setCtaOutOfView] = React.useState(false);
 
   const sizeGroupRef = React.useRef<HTMLDivElement>(null);
+  const colorGroupRef = React.useRef<HTMLDivElement>(null);
   const ctaRowRef = React.useRef<HTMLDivElement>(null);
   const soldOut = product.stock === 0;
   const disabled = soldOut || purchase.atLimit;
@@ -82,7 +84,9 @@ export function ProductInfo({
 
   const handleAddToCart = () => {
     const outcome = purchase.addToCart();
-    if (outcome === "needs-size") {
+    if (outcome === "needs-color") {
+      colorGroupRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else if (outcome === "needs-size") {
       sizeGroupRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     }
   };
@@ -232,6 +236,16 @@ export function ProductInfo({
 
       <div className="my-7 h-px bg-border" />
 
+      <div ref={colorGroupRef}>
+        <ColorSelector
+          colors={product.colors}
+          value={purchase.color}
+          onChange={purchase.selectColor}
+          error={purchase.colorError}
+        />
+      </div>
+
+      <div className="mt-6">
       <SizeSelector
         ref={sizeGroupRef}
         sizes={product.sizes}
@@ -249,6 +263,7 @@ export function ProductInfo({
           </button>
         }
       />
+      </div>
 
       <LowStockBar stock={product.stock} className="mt-6" />
 
@@ -315,15 +330,15 @@ export function ProductInfo({
         <p className="mt-3 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           <Check className="size-3.5 text-secondary" />
           You have {purchase.inCart}
-          {purchase.size ? ` in size ${purchase.size}` : ""} in your cart.
-          <button
-            type="button"
-            onClick={purchase.openCart}
-            className="inline-flex items-center gap-1 font-bold text-foreground underline-offset-4 hover:text-secondary hover:underline cursor-pointer"
+          {purchase.color ? ` in ${purchase.color}` : ""}
+          {purchase.size ? ` · size ${purchase.size}` : ""} in your cart.
+          <Link
+            href="/cart"
+            className="inline-flex items-center gap-1 font-bold text-foreground underline-offset-4 hover:text-secondary hover:underline"
           >
             View cart
             <ArrowRight className="size-3" />
-          </button>
+          </Link>
         </p>
       )}
 
@@ -368,6 +383,7 @@ export function ProductInfo({
                 <p className="truncate text-sm font-bold">{product.name}</p>
                 <p className="text-xs text-muted-foreground">
                   <Price prices={product.price} />
+                  {purchase.color && <> · {purchase.color}</>}
                   {purchase.size && <> · Size {purchase.size}</>}
                 </p>
               </div>
@@ -381,9 +397,11 @@ export function ProductInfo({
                   ? "Sold out"
                   : purchase.atLimit
                     ? "Max in cart"
-                    : purchase.needsSize && !purchase.size
-                      ? "Select size"
-                      : "Add to cart"}
+                    : purchase.needsColor && !purchase.color
+                      ? "Select colour"
+                      : purchase.needsSize && !purchase.size
+                        ? "Select size"
+                        : "Add to cart"}
               </button>
             </div>
           </motion.div>

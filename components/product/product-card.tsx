@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { Eye, Heart, ShoppingBag, Zap } from "lucide-react";
-import { getProductImages, type Product, type ProductBadge } from "@/lib/data/products";
+import { getProductImages, productNeedsVariantChoice, type Product, type ProductBadge } from "@/lib/data/products";
 import { Price } from "@/components/ui/price";
 import { ProductImageHover } from "@/components/product/product-image-hover";
 import { useQuickViewStore } from "@/store/quick-view-store";
@@ -55,14 +55,14 @@ export function ProductCard({
   const mounted = useMounted();
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const wishlisted = useWishlistStore((s) => s.productIds.includes(product.id)) && mounted;
-  const needsSize = Boolean(product.sizes?.length);
+  const needsChoice = productNeedsVariantChoice(product);
 
   const handleAddToCart = () => {
-    if (needsSize) {
+    if (needsChoice) {
       openQuickView(product);
       return;
     }
-    addItem(toCartItemInput(product, null), 1);
+    addItem(toCartItemInput(product, null, product.colors?.[0]?.name ?? null), 1);
     openCart();
   };
 
@@ -112,8 +112,8 @@ export function ProductCard({
           <button
             type="button"
             onClick={handleAddToCart}
-            aria-label={needsSize ? `Choose a size for ${product.name}` : `Add ${product.name} to cart`}
-            title={needsSize ? "Choose size" : "Add to cart"}
+            aria-label={needsChoice ? `Choose options for ${product.name}` : `Add ${product.name} to cart`}
+            title={needsChoice ? "Choose options" : "Add to cart"}
             className="flex size-8 items-center justify-center rounded-full text-foreground transition-colors hover:bg-primary hover:text-primary-foreground cursor-pointer"
           >
             <ShoppingBag className="size-4" />

@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { Eye, EyeOff, X } from "lucide-react";
@@ -320,13 +321,20 @@ export function AccountModal() {
                 <p className="mt-1 text-sm text-foreground/80">
                   {user.provider === "google" ? "Signed in with Google" : user.email}
                 </p>
+                <Link
+                  href="/account"
+                  onClick={handleClose}
+                  className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground lg:h-10"
+                >
+                  View account
+                </Link>
                 <button
                   type="button"
                   onClick={() => {
                     signOut();
                     resetForm();
                   }}
-                  className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-full border border-primary text-sm font-bold cursor-pointer lg:h-10"
+                  className="mt-3 inline-flex h-12 w-full items-center justify-center rounded-full border border-primary text-sm font-bold cursor-pointer lg:h-10"
                 >
                   Sign out
                 </button>

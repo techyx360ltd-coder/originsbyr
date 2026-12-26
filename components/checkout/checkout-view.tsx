@@ -27,7 +27,7 @@ import {
   type PaymentMethod,
 } from "@/lib/data/checkout";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/data/commerce";
-import { cartSubtotal, useCartStore } from "@/store/cart-store";
+import { cartSubtotal, cartVariantLabel, useCartStore } from "@/store/cart-store";
 import { useCurrencyStore } from "@/store/currency-store";
 import { Price } from "@/components/ui/price";
 import { HoverFillLayer, useHoverFill } from "@/components/ui/hover-fill";
@@ -623,7 +623,7 @@ function OrderSummary({
             <div className="min-w-0 flex-1">
               <p className="text-sm font-bold leading-snug">{item.name}</p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {item.size ? `Size ${item.size}` : item.category}
+                {cartVariantLabel(item)}
               </p>
             </div>
             <p className="text-sm font-bold">
